@@ -7,6 +7,8 @@ import {
   FilePenLine,
   FolderUp,
   Info,
+  Maximize2,
+  Minimize2,
   RefreshCcw,
 } from "lucide-react";
 
@@ -41,6 +43,7 @@ export function VideoBatchRenamerWorkspace() {
   const [draftName, setDraftName] = useState("");
   const [isDownloading, setIsDownloading] = useState(false);
   const [didDownload, setDidDownload] = useState(false);
+  const [isRenameFullscreen, setIsRenameFullscreen] = useState(false);
 
   const currentFile = files[currentIndex];
   const previewUrl = useMemo(() => {
@@ -61,6 +64,23 @@ export function VideoBatchRenamerWorkspace() {
     };
   }, [previewUrl]);
 
+  useEffect(() => {
+    if (!isRenameFullscreen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsRenameFullscreen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isRenameFullscreen]);
+
   const resetWorkflow = () => {
     setStage("upload");
     setFiles([]);
@@ -68,6 +88,7 @@ export function VideoBatchRenamerWorkspace() {
     setCurrentIndex(0);
     setDraftName("");
     setDidDownload(false);
+    setIsRenameFullscreen(false);
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -144,6 +165,7 @@ export function VideoBatchRenamerWorkspace() {
 
     if (nextIndex >= files.length) {
       setStage("review");
+      setIsRenameFullscreen(false);
       return;
     }
 
@@ -357,11 +379,21 @@ export function VideoBatchRenamerWorkspace() {
             {stage === "rename" && currentFile ? (
               <Card className="border-border/60 bg-card/95 shadow-[0_24px_90px_rgba(15,23,42,0.08)]">
                 <CardHeader className="gap-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge>Rename step</Badge>
-                    <Badge variant="outline">
-                      {currentIndex + 1} / {files.length}
-                    </Badge>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge>Rename step</Badge>
+                      <Badge variant="outline">
+                        {currentIndex + 1} / {files.length}
+                      </Badge>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIsRenameFullscreen(true)}
+                    >
+                      <Maximize2 className="size-4" />
+                      Fullscreen
+                    </Button>
                   </div>
                   <div className="space-y-2">
                     <CardTitle className="text-2xl">
@@ -489,6 +521,90 @@ export function VideoBatchRenamerWorkspace() {
           </div>
         </section>
       </div>
+
+      {stage === "rename" && currentFile && isRenameFullscreen ? (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm">
+          <div className="flex min-h-screen flex-col px-6 py-6 sm:px-8">
+            <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 pb-4 text-white">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge className="bg-white text-black hover:bg-white">Rename step</Badge>
+                <Badge variant="outline" className="border-white/30 text-white">
+                  {currentIndex + 1} / {files.length}
+                </Badge>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsRenameFullscreen(false)}
+                className="border-white/20 bg-white/10 text-white hover:bg-white/15 hover:text-white"
+              >
+                <Minimize2 className="size-4" />
+                Exit fullscreen
+              </Button>
+            </div>
+
+            <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 lg:grid-cols-[1.35fr_0.65fr]">
+              <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-black shadow-2xl">
+                {/* biome-ignore lint/a11y/useMediaCaption: previewing local uploaded files */}
+                <video
+                  key={`${previewUrl}-fullscreen`}
+                  src={previewUrl}
+                  controls
+                  autoPlay
+                  className="h-full max-h-[calc(100vh-9rem)] w-full bg-black object-contain"
+                />
+              </div>
+
+              <div className="flex flex-col rounded-[2rem] border border-white/10 bg-white/8 p-5 text-white shadow-2xl backdrop-blur">
+                <div className="space-y-2">
+                  <p className="text-sm uppercase tracking-[0.24em] text-white/60">
+                    Original filename
+                  </p>
+                  <p className="break-all text-lg">{currentFile.name}</p>
+                </div>
+
+                <div className="mt-6 space-y-2">
+                  <label
+                    htmlFor="rename-input-fullscreen"
+                    className="text-sm uppercase tracking-[0.24em] text-white/60"
+                  >
+                    New filename
+                  </label>
+                  <Input
+                    id="rename-input-fullscreen"
+                    autoFocus
+                    value={draftName}
+                    onChange={(event) => setDraftName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        handleConfirm();
+                      }
+                    }}
+                    className="h-14 border-white/20 bg-white text-black shadow-none"
+                  />
+                </div>
+
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={handlePrevious}
+                    disabled={currentIndex === 0}
+                    className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                  >
+                    Previous
+                  </Button>
+                  <Button size="lg" onClick={handleConfirm} className="bg-white text-black hover:bg-white/90">
+                    Confirm and continue
+                    <FilePenLine className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }
