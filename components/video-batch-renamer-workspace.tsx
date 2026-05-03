@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
-  Clapperboard,
   Download,
   FilePenLine,
   FolderUp,
@@ -195,53 +194,50 @@ export function VideoBatchRenamerWorkspace() {
       <div className="absolute inset-x-0 top-0 h-80 bg-[radial-gradient(circle_at_top,rgba(17,24,39,0.09),transparent_60%)]" />
 
       <div className="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col px-6 py-8 sm:px-8 lg:px-10">
-        <header className="flex flex-col gap-5 border-b border-border/60 pb-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-4">
-            <Badge variant="secondary" className="gap-1.5 rounded-full px-3">
-              <Clapperboard className="size-3.5" />
-              Frontend-only workflow
-            </Badge>
-            <div className="space-y-2">
-              <p className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">
-                Video Batch Renamer
-              </p>
-              <div className="space-y-3">
-                <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-                  Upload videos, rename them one by one, then export the whole
-                  batch.
-                </h1>
-                <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-                  保留原项目的纯前端能力：选择多个视频、逐个预览并输入新文件名，
-                  最后在浏览器中直接下载重命名后的文件。
-                </p>
-              </div>
-            </div>
+        <header className="flex items-center justify-between border-b border-border/60 pb-6">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">
+              Video Batch Renamer
+            </p>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Video Batch Renamer
+            </h1>
           </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              className={buttonVariants({ variant: "outline", size: "lg" })}
-              href="https://github.com/user52992/batch-rename-video-files"
-              target="_blank"
-              rel="noopener noreferrer"
+          <a
+            href="https://github.com/user52992/batch-rename-video-files"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open the GitHub repository"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-border/70 bg-background/85 text-foreground transition hover:border-foreground/20 hover:bg-background"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-5 fill-current"
             >
-              Original repository
-            </a>
-            <Button variant="outline" size="lg" onClick={resetWorkflow}>
-              <RefreshCcw className="size-4" />
-              Reset
-            </Button>
-          </div>
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.2-.02-2.18-3.2.7-3.88-1.35-3.88-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.25 3.33.95.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.3 1.18-3.11-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.19a10.94 10.94 0 0 1 5.78 0c2.2-1.5 3.16-1.19 3.16-1.19.63 1.58.24 2.75.12 3.04.74.81 1.18 1.85 1.18 3.11 0 4.42-2.69 5.39-5.25 5.68.41.35.78 1.03.78 2.08 0 1.5-.01 2.72-.01 3.09 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+            </svg>
+          </a>
         </header>
 
         <section className="grid flex-1 gap-6 py-8 lg:grid-cols-[0.85fr_1.15fr]">
           <div className="space-y-6">
             <Card className="border-border/60 bg-card/90 shadow-[0_24px_90px_rgba(15,23,42,0.08)] backdrop-blur">
               <CardHeader>
-                <CardTitle>Workflow</CardTitle>
-                <CardDescription>
-                  Offline-friendly and browser-based. Voice input still works
-                  well when filenames can be described from the first few frames.
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="secondary" className="rounded-full px-3">
+                    Frontend-only workflow
+                  </Badge>
+                  <Badge variant="outline">Offline-friendly</Badge>
+                </div>
+                <CardTitle className="text-2xl">
+                  Upload videos, rename them one by one, then export the batch.
+                </CardTitle>
+                <CardDescription className="max-w-xl text-base leading-7">
+                  This project keeps the original browser-only behavior: select
+                  multiple local video files, preview each one, enter a new
+                  filename, and download the renamed files directly from the
+                  browser.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -279,71 +275,25 @@ export function VideoBatchRenamerWorkspace() {
                 ))}
               </CardContent>
             </Card>
-
-            <Card className="border-border/60 bg-card/95 shadow-[0_24px_90px_rgba(15,23,42,0.08)]">
-              <CardHeader>
-                <CardTitle className="text-xl">Batch summary</CardTitle>
-                <CardDescription>
-                  {files.length === 0
-                    ? "No files selected yet."
-                    : `${files.length} video file${files.length > 1 ? "s" : ""} loaded.`}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="outline">{files.length} files</Badge>
-                  <Badge variant="outline">
-                    {renamePlan.filter(Boolean).length} renamed
-                  </Badge>
-                  <Badge variant="outline">
-                    {Math.max(files.length - renamePlan.filter(Boolean).length, 0)} pending
-                  </Badge>
-                </div>
-
-                <div className="rounded-2xl border border-border/70 bg-background/80">
-                  {files.length === 0 ? (
-                    <div className="px-4 py-5 text-sm text-muted-foreground">
-                      Select videos to initialize the queue.
-                    </div>
-                  ) : (
-                    files.map((file, index) => {
-                      const plannedName = renamePlan[index];
-                      const { extension } = splitFileName(file.name);
-
-                      return (
-                        <div key={`${file.name}-${index}`}>
-                          <div className="flex items-center justify-between gap-3 px-4 py-4">
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-medium text-foreground">
-                                {file.name}
-                              </p>
-                              <p className="truncate text-sm text-muted-foreground">
-                                {plannedName || `Pending${extension ? ` (${extension})` : ""}`}
-                              </p>
-                            </div>
-                            <Badge variant={plannedName ? "default" : "outline"}>
-                              {plannedName ? "Ready" : "Pending"}
-                            </Badge>
-                          </div>
-                          {index < files.length - 1 ? <Separator /> : null}
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </CardContent>
-            </Card>
           </div>
 
           <div className="space-y-6">
             {stage === "upload" ? (
               <Card className="border-border/60 bg-card/90 shadow-[0_24px_90px_rgba(15,23,42,0.08)] backdrop-blur">
                 <CardHeader>
-                  <CardTitle className="text-2xl">Select video files</CardTitle>
-                  <CardDescription>
-                    Choose multiple files and start the rename pass. Only local
-                    browser APIs are used.
-                  </CardDescription>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-2">
+                      <CardTitle className="text-2xl">Select video files</CardTitle>
+                      <CardDescription>
+                        Choose multiple files and start the rename pass. Only local
+                        browser APIs are used.
+                      </CardDescription>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={resetWorkflow}>
+                      <RefreshCcw className="size-4" />
+                      Reset
+                    </Button>
+                  </div>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div className="rounded-3xl border border-dashed border-border/80 bg-background/75 p-6">
@@ -384,6 +334,61 @@ export function VideoBatchRenamerWorkspace() {
                         type only the base filename. The current project will
                         append the original extension automatically when needed.
                       </p>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <h3 className="text-lg font-medium">Batch summary</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {files.length === 0
+                          ? "No files selected yet."
+                          : `${files.length} video file${files.length > 1 ? "s" : ""} loaded.`}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <Badge variant="outline">{files.length} files</Badge>
+                      <Badge variant="outline">
+                        {renamePlan.filter(Boolean).length} renamed
+                      </Badge>
+                      <Badge variant="outline">
+                        {Math.max(files.length - renamePlan.filter(Boolean).length, 0)} pending
+                      </Badge>
+                    </div>
+
+                    <div className="rounded-2xl border border-border/70 bg-background/80">
+                      {files.length === 0 ? (
+                        <div className="px-4 py-5 text-sm text-muted-foreground">
+                          Select videos to initialize the queue.
+                        </div>
+                      ) : (
+                        files.map((file, index) => {
+                          const plannedName = renamePlan[index];
+                          const { extension } = splitFileName(file.name);
+
+                          return (
+                            <div key={`${file.name}-${index}`}>
+                              <div className="flex items-center justify-between gap-3 px-4 py-4">
+                                <div className="min-w-0">
+                                  <p className="truncate text-sm font-medium text-foreground">
+                                    {file.name}
+                                  </p>
+                                  <p className="truncate text-sm text-muted-foreground">
+                                    {plannedName || `Pending${extension ? ` (${extension})` : ""}`}
+                                  </p>
+                                </div>
+                                <Badge variant={plannedName ? "default" : "outline"}>
+                                  {plannedName ? "Ready" : "Pending"}
+                                </Badge>
+                              </div>
+                              {index < files.length - 1 ? <Separator /> : null}
+                            </div>
+                          );
+                        })
+                      )}
                     </div>
                   </div>
                 </CardContent>
