@@ -1,0 +1,60 @@
+import type { Messages } from "@/lib/i18n/types";
+
+export const zh: Messages = {
+  header: {
+    title: "视频批量重命名",
+    switchLanguage: "EN",
+    switchLanguageAriaLabel: "切换为英文",
+    githubAriaLabel: "打开 GitHub 仓库",
+  },
+  workflow: {
+    title: "选择。重命名。下载。",
+    steps: {
+      select: "1. 选择文件",
+      rename: "2. 逐个重命名",
+      download: "3. 下载重命名后的文件",
+    },
+  },
+  upload: {
+    title: "选择视频文件",
+    choosePrompt: "点击选择文件",
+    chooseButton: "选择视频",
+    pureFrontend: "纯前端实现。",
+    preserveExtensions: "会自动保留原始扩展名。",
+    summaryTitle: "批次摘要",
+    emptySummary: "选择视频后将在这里显示队列。",
+    noFilesSelected: "尚未选择文件",
+    startRenaming: "开始重命名",
+    filesReady: (count) => `已准备 ${count} 个文件。`,
+    summaryAria: (total, completed, pending) =>
+      `批次摘要：共 ${total} 个文件，已完成 ${completed} 个，待处理 ${pending} 个。`,
+    stateReady: "已完成",
+    statePending: "待处理",
+    reset: "重置",
+  },
+  rename: {
+    badge: "重命名步骤",
+    title: "预览并重命名当前文件",
+    originalFilename: "原始文件名",
+    newFilename: "新文件名",
+    previous: "上一个",
+    confirmAndContinue: "确认并继续",
+    fullscreen: "全屏",
+    exitFullscreen: "退出全屏",
+    fullscreenTitle: "全屏重命名模式",
+    fullscreenDescription: "在全屏模式下预览当前视频并编辑文件名。",
+    renamingStatus: (current, total) => `正在重命名第 ${current} / ${total} 个文件。`,
+    previewVideo: (name) => `${name} 的视频预览`,
+  },
+  review: {
+    badge: "检查",
+    plannedDownloads: (count) => `${count} 个待下载文件`,
+    title: "确认重命名方案并导出",
+    edit: "编辑",
+    downloadsTriggered: "已触发当前方案的下载。",
+    backToRename: "返回重命名",
+    preparingDownloads: "正在准备下载...",
+    downloadRenamedFiles: "下载重命名后的文件",
+    readyForDownload: (count) => `已有 ${count} 个文件可下载。`,
+  },
+};

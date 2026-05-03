@@ -30,9 +30,12 @@ import {
   sleep,
   splitFileName,
 } from "@/lib/video-batch-renamer";
+import { defaultLocale, messagesByLocale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type WorkflowStage = "upload" | "rename" | "review";
+const LOCALE_STORAGE_KEY = "video-batch-renamer-locale";
 
 export function VideoBatchRenamerWorkspace() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -40,6 +43,16 @@ export function VideoBatchRenamerWorkspace() {
   const statusId = useId();
   const fullscreenTitleId = useId();
   const fullscreenDescriptionId = useId();
+  const [locale, setLocale] = useState<Locale>(() => {
+    if (typeof window === "undefined") {
+      return defaultLocale;
+    }
+
+    const storedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    return storedLocale === "en" || storedLocale === "zh"
+      ? storedLocale
+      : defaultLocale;
+  });
   const [stage, setStage] = useState<WorkflowStage>("upload");
   const [files, setFiles] = useState<File[]>([]);
   const [renamePlan, setRenamePlan] = useState<string[]>([]);
@@ -50,18 +63,19 @@ export function VideoBatchRenamerWorkspace() {
   const [isRenameFullscreen, setIsRenameFullscreen] = useState(false);
 
   const currentFile = files[currentIndex];
+  const text = messagesByLocale[locale];
   const completedCount = renamePlan.filter(Boolean).length;
   const pendingCount = Math.max(files.length - completedCount, 0);
   const statusMessage =
     stage === "upload"
       ? files.length > 0
-        ? `${files.length} file${files.length > 1 ? "s" : ""} ready.`
-        : "No files selected."
+        ? text.upload.filesReady(files.length)
+        : text.upload.noFilesSelected
       : stage === "rename"
-        ? `Renaming file ${currentIndex + 1} of ${files.length}.`
+        ? text.rename.renamingStatus(currentIndex + 1, files.length)
         : didDownload
-          ? "Downloads have been triggered for the current rename plan."
-          : `${files.length} renamed file${files.length > 1 ? "s" : ""} ready for download.`;
+          ? text.review.downloadsTriggered
+          : text.review.readyForDownload(files.length);
   const previewUrl = useMemo(() => {
     if (!currentFile) {
       return "";
@@ -79,6 +93,11 @@ export function VideoBatchRenamerWorkspace() {
       URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
+
+  useEffect(() => {
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
+  }, [locale]);
 
   useEffect(() => {
     if (!isRenameFullscreen) {
@@ -205,6 +224,10 @@ export function VideoBatchRenamerWorkspace() {
     openRenameStage(index);
   };
 
+  const toggleLocale = () => {
+    setLocale((currentLocale) => (currentLocale === "en" ? "zh" : "en"));
+  };
+
   const handleDownloadAll = async () => {
     if (renamePlan.length !== files.length || renamePlan.some((name) => !name)) {
       return;
@@ -236,23 +259,33 @@ export function VideoBatchRenamerWorkspace() {
         </p>
         <header className="flex items-center justify-between border-b border-border/60 pb-6">
           <h1 className="text-3xl tracking-tight text-foreground [font-family:var(--app-font-display)] sm:text-4xl">
-            Video Batch Renamer
+            {text.header.title}
           </h1>
-          <a
-            href="https://github.com/user52992/batch-rename-video-files"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open the GitHub repository"
-            className="inline-flex size-11 items-center justify-center rounded-full border border-border/70 bg-background/85 text-foreground transition hover:border-foreground/20 hover:bg-background"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-5 fill-current"
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={toggleLocale}
+              aria-label={text.header.switchLanguageAriaLabel}
             >
-              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.2-.02-2.18-3.2.7-3.88-1.35-3.88-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.25 3.33.95.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.3 1.18-3.11-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.19a10.94 10.94 0 0 1 5.78 0c2.2-1.5 3.16-1.19 3.16-1.19.63 1.58.24 2.75.12 3.04.74.81 1.18 1.85 1.18 3.11 0 4.42-2.69 5.39-5.25 5.68.41.35.78 1.03.78 2.08 0 1.5-.01 2.72-.01 3.09 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-            </svg>
-          </a>
+              {text.header.switchLanguage}
+            </Button>
+            <a
+              href="https://github.com/user52992/batch-rename-video-files"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={text.header.githubAriaLabel}
+              className="inline-flex size-11 items-center justify-center rounded-full border border-border/70 bg-background/85 text-foreground transition hover:border-foreground/20 hover:bg-background"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-5 fill-current"
+              >
+                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.2-.02-2.18-3.2.7-3.88-1.35-3.88-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.25 3.33.95.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.3 1.18-3.11-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.19a10.94 10.94 0 0 1 5.78 0c2.2-1.5 3.16-1.19 3.16-1.19.63 1.58.24 2.75.12 3.04.74.81 1.18 1.85 1.18 3.11 0 4.42-2.69 5.39-5.25 5.68.41.35.78 1.03.78 2.08 0 1.5-.01 2.72-.01 3.09 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+              </svg>
+            </a>
+          </div>
         </header>
 
         <section className="grid flex-1 gap-6 py-8 lg:grid-cols-[0.85fr_1.15fr]">
@@ -260,22 +293,22 @@ export function VideoBatchRenamerWorkspace() {
             <Card className="border-border/60 bg-card/90 shadow-[0_24px_90px_rgba(15,23,42,0.08)] backdrop-blur">
               <CardHeader>
                 <CardTitle className="text-2xl">
-                  <h2>Select. Rename. Download.</h2>
+                  <h2>{text.workflow.title}</h2>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <ol className="space-y-3">
                   {[
                   {
-                    label: "1. Select files",
+                    label: text.workflow.steps.select,
                     active: stage === "upload",
                   },
                   {
-                    label: "2. Rename in sequence",
+                    label: text.workflow.steps.rename,
                     active: stage === "rename",
                   },
                   {
-                    label: "3. Download renamed batch",
+                    label: text.workflow.steps.download,
                     active: stage === "review",
                   },
                 ].map((item) => (
@@ -303,11 +336,11 @@ export function VideoBatchRenamerWorkspace() {
                 <CardHeader>
                   <div className="flex items-start justify-between gap-4">
                     <CardTitle className="text-2xl">
-                      <h2>Select video files</h2>
+                      <h2>{text.upload.title}</h2>
                     </CardTitle>
                     <Button variant="outline" size="sm" onClick={resetWorkflow}>
                       <RefreshCcw className="size-4" />
-                      Reset
+                      {text.upload.reset}
                     </Button>
                   </div>
                 </CardHeader>
@@ -318,13 +351,13 @@ export function VideoBatchRenamerWorkspace() {
                         <FolderUp className="size-5" />
                       </div>
                       <div className="space-y-2">
-                        <p className="text-lg font-medium">Click to choose files</p>
+                        <p className="text-lg font-medium">{text.upload.choosePrompt}</p>
                       </div>
                       <label
                         className={buttonVariants({ size: "lg" })}
                         htmlFor="video-batch-input"
                       >
-                        Choose videos
+                        {text.upload.chooseButton}
                       </label>
                       <input
                         id="video-batch-input"
@@ -346,8 +379,8 @@ export function VideoBatchRenamerWorkspace() {
                     <div className="flex items-start gap-3">
                       <Info className="mt-0.5 size-4 shrink-0" />
                       <div className="space-y-1" role="note" aria-label="File naming notes">
-                        <p>Pure frontend implementation.</p>
-                        <p>Extensions are preserved automatically.</p>
+                        <p>{text.upload.pureFrontend}</p>
+                        <p>{text.upload.preserveExtensions}</p>
                       </div>
                     </div>
                   </div>
@@ -355,16 +388,20 @@ export function VideoBatchRenamerWorkspace() {
                   <Separator />
 
                   <div className="space-y-3">
-                    <h3 className="text-lg font-medium">Batch summary</h3>
+                    <h3 className="text-lg font-medium">{text.upload.summaryTitle}</h3>
 
                     <div
                       className="rounded-2xl border border-border/70 bg-background/80"
                       role="status"
-                      aria-label={`Batch summary: ${files.length} files, ${completedCount} completed, ${pendingCount} pending`}
+                      aria-label={text.upload.summaryAria(
+                        files.length,
+                        completedCount,
+                        pendingCount,
+                      )}
                     >
                       {files.length === 0 ? (
                         <div className="px-4 py-5 text-sm text-muted-foreground">
-                          Select videos to initialize the queue.
+                          {text.upload.emptySummary}
                         </div>
                       ) : (
                         <ul>
@@ -384,7 +421,9 @@ export function VideoBatchRenamerWorkspace() {
                                   </p>
                                 </div>
                                 <Badge variant={plannedName ? "default" : "outline"}>
-                                  {plannedName ? "Ready" : "Pending"}
+                                  {plannedName
+                                    ? text.upload.stateReady
+                                    : text.upload.statePending}
                                 </Badge>
                               </div>
                               {index < files.length - 1 ? <Separator /> : null}
@@ -401,7 +440,7 @@ export function VideoBatchRenamerWorkspace() {
                     {statusMessage}
                   </p>
                   <Button size="lg" disabled={files.length === 0} onClick={handleStart}>
-                    Start renaming
+                    {text.upload.startRenaming}
                     <ArrowRight className="size-4" />
                   </Button>
                 </CardFooter>
@@ -413,7 +452,7 @@ export function VideoBatchRenamerWorkspace() {
                 <CardHeader className="gap-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge>Rename step</Badge>
+                      <Badge>{text.rename.badge}</Badge>
                       <Badge variant="outline">
                         {currentIndex + 1} / {files.length}
                       </Badge>
@@ -424,12 +463,12 @@ export function VideoBatchRenamerWorkspace() {
                       onClick={() => setIsRenameFullscreen(true)}
                     >
                       <Maximize2 className="size-4" />
-                      Fullscreen
+                      {text.rename.fullscreen}
                     </Button>
                   </div>
                   <div className="space-y-2">
                     <CardTitle className="text-2xl">
-                      <h2>Preview and rename the current file</h2>
+                      <h2>{text.rename.title}</h2>
                     </CardTitle>
                   </div>
                 </CardHeader>
@@ -441,8 +480,8 @@ export function VideoBatchRenamerWorkspace() {
                       key={previewUrl}
                       src={previewUrl}
                       controls
-                      title={`Preview for ${currentFile.name}`}
-                      aria-label={`Preview video for ${currentFile.name}`}
+                      title={text.rename.previewVideo(currentFile.name)}
+                      aria-label={text.rename.previewVideo(currentFile.name)}
                       className="aspect-video w-full"
                     />
                   </div>
@@ -450,7 +489,7 @@ export function VideoBatchRenamerWorkspace() {
                   <div className="space-y-4">
                     <div className="rounded-2xl border border-border/70 bg-background/80 p-4">
                       <p className="text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground">
-                        Original filename
+                        {text.rename.originalFilename}
                       </p>
                       <p className="mt-2 break-all text-sm font-medium text-foreground">
                         {currentFile.name}
@@ -462,7 +501,7 @@ export function VideoBatchRenamerWorkspace() {
                         htmlFor="rename-input"
                         className="text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground"
                       >
-                        New filename
+                        {text.rename.newFilename}
                       </label>
                       <Input
                         id="rename-input"
@@ -489,10 +528,10 @@ export function VideoBatchRenamerWorkspace() {
                     onClick={handlePrevious}
                     disabled={currentIndex === 0}
                   >
-                    Previous
+                    {text.rename.previous}
                   </Button>
                   <Button size="lg" onClick={handleConfirm}>
-                    Confirm and continue
+                    {text.rename.confirmAndContinue}
                     <FilePenLine className="size-4" />
                   </Button>
                 </CardFooter>
@@ -503,11 +542,13 @@ export function VideoBatchRenamerWorkspace() {
               <Card className="border-border/60 bg-card/95 shadow-[0_24px_90px_rgba(15,23,42,0.08)]">
                 <CardHeader>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge>Review</Badge>
-                    <Badge variant="outline">{files.length} planned downloads</Badge>
+                    <Badge>{text.review.badge}</Badge>
+                    <Badge variant="outline">
+                      {text.review.plannedDownloads(files.length)}
+                    </Badge>
                   </div>
                   <CardTitle className="text-2xl">
-                    <h2>Confirm the rename plan and export</h2>
+                    <h2>{text.review.title}</h2>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -529,7 +570,7 @@ export function VideoBatchRenamerWorkspace() {
                             size="sm"
                             onClick={() => handleEdit(index)}
                           >
-                            Edit
+                            {text.review.edit}
                           </Button>
                         </div>
                         {index < files.length - 1 ? <Separator /> : null}
@@ -544,17 +585,19 @@ export function VideoBatchRenamerWorkspace() {
                       role="status"
                       aria-live="polite"
                     >
-                      Downloads have been triggered for the current rename plan.
+                      {text.review.downloadsTriggered}
                     </div>
                   ) : null}
                 </CardContent>
                 <CardFooter className="flex flex-wrap items-center justify-between gap-3">
                   <Button variant="outline" size="lg" onClick={() => openRenameStage(0)}>
-                    Back to rename
+                    {text.review.backToRename}
                   </Button>
                   <Button size="lg" onClick={handleDownloadAll} disabled={isDownloading}>
                     <Download className="size-4" />
-                    {isDownloading ? "Preparing downloads..." : "Download renamed files"}
+                    {isDownloading
+                      ? text.review.preparingDownloads
+                      : text.review.downloadRenamedFiles}
                   </Button>
                 </CardFooter>
               </Card>
@@ -574,7 +617,9 @@ export function VideoBatchRenamerWorkspace() {
           <div className="flex min-h-screen flex-col px-6 py-6 sm:px-8">
             <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 pb-4 text-white">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge className="bg-white text-black hover:bg-white">Rename step</Badge>
+                <Badge className="bg-white text-black hover:bg-white">
+                  {text.rename.badge}
+                </Badge>
                 <Badge variant="outline" className="border-white/30 text-white">
                   {currentIndex + 1} / {files.length}
                 </Badge>
@@ -586,7 +631,7 @@ export function VideoBatchRenamerWorkspace() {
                 className="border-white/20 bg-white/10 text-white hover:bg-white/15 hover:text-white"
               >
                 <Minimize2 className="size-4" />
-                Exit fullscreen
+                {text.rename.exitFullscreen}
               </Button>
             </div>
 
@@ -598,22 +643,22 @@ export function VideoBatchRenamerWorkspace() {
                   src={previewUrl}
                   controls
                   autoPlay
-                  title={`Preview for ${currentFile.name}`}
-                  aria-label={`Preview video for ${currentFile.name}`}
+                  title={text.rename.previewVideo(currentFile.name)}
+                  aria-label={text.rename.previewVideo(currentFile.name)}
                   className="h-full max-h-[calc(100vh-9rem)] w-full bg-black object-contain"
                 />
               </div>
 
               <div className="flex flex-col rounded-[2rem] border border-white/10 bg-white/8 p-5 text-white shadow-2xl backdrop-blur">
                 <div className="sr-only">
-                  <h2 id={fullscreenTitleId}>Fullscreen rename mode</h2>
+                  <h2 id={fullscreenTitleId}>{text.rename.fullscreenTitle}</h2>
                   <p id={fullscreenDescriptionId}>
-                    Preview the current video and edit its filename in a focused fullscreen layout.
+                    {text.rename.fullscreenDescription}
                   </p>
                 </div>
                 <div className="space-y-2">
                   <p className="text-sm uppercase tracking-[0.24em] text-white/60">
-                    Original filename
+                    {text.rename.originalFilename}
                   </p>
                   <p className="break-all text-lg">{currentFile.name}</p>
                 </div>
@@ -623,7 +668,7 @@ export function VideoBatchRenamerWorkspace() {
                     htmlFor="rename-input-fullscreen"
                     className="text-sm uppercase tracking-[0.24em] text-white/60"
                   >
-                    New filename
+                    {text.rename.newFilename}
                   </label>
                   <Input
                     id="rename-input-fullscreen"
@@ -649,10 +694,10 @@ export function VideoBatchRenamerWorkspace() {
                     disabled={currentIndex === 0}
                     className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
                   >
-                    Previous
+                    {text.rename.previous}
                   </Button>
                   <Button size="lg" onClick={handleConfirm} className="bg-white text-black hover:bg-white/90">
-                    Confirm and continue
+                    {text.rename.confirmAndContinue}
                     <FilePenLine className="size-4" />
                   </Button>
                 </div>
