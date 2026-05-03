@@ -1,33 +1,10 @@
-import type { Metadata } from "next";
-
 import { VideoBatchRenamerWorkspace } from "@/components/video-batch-renamer-workspace";
 import {
   siteDescription,
-  siteKeywords,
   siteName,
   siteRepositoryUrl,
   siteUrl,
 } from "@/lib/site";
-
-export const metadata: Metadata = {
-  title: siteName,
-  description: siteDescription,
-  keywords: siteKeywords,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: siteName,
-    description: siteDescription,
-    url: siteUrl,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteName,
-    description: siteDescription,
-  },
-};
 
 export default function Home() {
   const structuredData = {

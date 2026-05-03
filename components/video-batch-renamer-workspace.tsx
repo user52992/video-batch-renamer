@@ -38,10 +38,9 @@ export function VideoBatchRenamerWorkspace() {
                 fileInputRef={workspace.fileInputRef}
                 renameHelpId={workspace.renameHelpId}
                 statusMessage={workspace.statusMessage}
+                summaryAriaLabel={workspace.summaryAriaLabel}
                 fileSummaryItems={workspace.fileSummaryItems}
                 filesCount={workspace.files.length}
-                completedCount={workspace.completedCount}
-                pendingCount={workspace.pendingCount}
                 onFilesSelected={workspace.handleFilesSelected}
                 onReset={workspace.resetWorkflow}
                 onStart={workspace.handleStart}

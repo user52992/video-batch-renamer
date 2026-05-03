@@ -20,10 +20,9 @@ type UploadPanelProps = {
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   renameHelpId: string;
   statusMessage: string;
+  summaryAriaLabel: string;
   fileSummaryItems: FileSummaryItem[];
   filesCount: number;
-  completedCount: number;
-  pendingCount: number;
   onFilesSelected: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onReset: () => void;
   onStart: () => void;
@@ -34,10 +33,9 @@ export function UploadPanel({
   fileInputRef,
   renameHelpId,
   statusMessage,
+  summaryAriaLabel,
   fileSummaryItems,
   filesCount,
-  completedCount,
-  pendingCount,
   onFilesSelected,
   onReset,
   onStart,
@@ -104,11 +102,7 @@ export function UploadPanel({
           <div
             className="rounded-2xl border border-border/70 bg-background/80"
             role="status"
-            aria-label={text.upload.summaryAria(
-              filesCount,
-              completedCount,
-              pendingCount,
-            )}
+            aria-label={summaryAriaLabel}
           >
             {fileSummaryItems.length === 0 ? (
               <div className="px-4 py-5 text-sm text-muted-foreground">

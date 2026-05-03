@@ -79,6 +79,12 @@ export function useVideoBatchRenamerWorkspace() {
     });
   }, [files, renamePlan]);
 
+  const summaryAriaLabel = text.upload.summaryAria(
+    files.length,
+    completedCount,
+    pendingCount,
+  );
+
   useEffect(() => {
     if (!previewUrl) {
       return;
@@ -125,14 +131,6 @@ export function useVideoBatchRenamerWorkspace() {
     }
   };
 
-  const getSuggestedName = (file: File, savedName?: string) => {
-    if (savedName) {
-      return savedName;
-    }
-
-    return file.name;
-  };
-
   const openRenameStage = (index = 0, nextPlan = renamePlan) => {
     const file = files[index];
 
@@ -142,7 +140,7 @@ export function useVideoBatchRenamerWorkspace() {
 
     setStage("rename");
     setCurrentIndex(index);
-    setDraftName(getSuggestedName(file, nextPlan[index]));
+    setDraftName(nextPlan[index] || file.name);
     setDidDownload(false);
   };
 
@@ -200,7 +198,7 @@ export function useVideoBatchRenamerWorkspace() {
     }
 
     setCurrentIndex(nextIndex);
-    setDraftName(getSuggestedName(files[nextIndex], nextPlan[nextIndex]));
+    setDraftName(nextPlan[nextIndex] || files[nextIndex].name);
   };
 
   const handlePrevious = () => {
@@ -212,7 +210,7 @@ export function useVideoBatchRenamerWorkspace() {
     const previousIndex = currentIndex - 1;
 
     setCurrentIndex(previousIndex);
-    setDraftName(getSuggestedName(files[previousIndex], nextPlan[previousIndex]));
+    setDraftName(nextPlan[previousIndex] || files[previousIndex].name);
   };
 
   const handleEdit = (index: number) => {
@@ -257,7 +255,6 @@ export function useVideoBatchRenamerWorkspace() {
     statusId,
     fullscreenTitleId,
     fullscreenDescriptionId,
-    locale,
     text,
     stage,
     files,
@@ -267,9 +264,8 @@ export function useVideoBatchRenamerWorkspace() {
     isDownloading,
     didDownload,
     isRenameFullscreen,
-    completedCount,
-    pendingCount,
     statusMessage,
+    summaryAriaLabel,
     previewUrl,
     fileSummaryItems,
     setDraftName,

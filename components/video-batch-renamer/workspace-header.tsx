@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import type { WorkspaceText } from "@/components/video-batch-renamer/types";
+import { siteRepositoryUrl } from "@/lib/site";
 
 type WorkspaceHeaderProps = {
   text: WorkspaceText;
@@ -25,7 +26,7 @@ export function WorkspaceHeader({
           {text.header.switchLanguage}
         </Button>
         <a
-          href="https://github.com/user52992/batch-rename-video-files"
+          href={siteRepositoryUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={text.header.githubAriaLabel}
