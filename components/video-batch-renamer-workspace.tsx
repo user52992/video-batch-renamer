@@ -15,7 +15,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -195,14 +194,9 @@ export function VideoBatchRenamerWorkspace() {
 
       <div className="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col px-6 py-8 sm:px-8 lg:px-10">
         <header className="flex items-center justify-between border-b border-border/60 pb-6">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">
-              Video Batch Renamer
-            </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-              Video Batch Renamer
-            </h1>
-          </div>
+          <h1 className="text-3xl tracking-tight text-foreground [font-family:var(--app-font-display)] sm:text-4xl">
+            Video Batch Renamer
+          </h1>
           <a
             href="https://github.com/user52992/batch-rename-video-files"
             target="_blank"
@@ -224,37 +218,22 @@ export function VideoBatchRenamerWorkspace() {
           <div className="space-y-6">
             <Card className="border-border/60 bg-card/90 shadow-[0_24px_90px_rgba(15,23,42,0.08)] backdrop-blur">
               <CardHeader>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary" className="rounded-full px-3">
-                    Frontend-only workflow
-                  </Badge>
-                  <Badge variant="outline">Offline-friendly</Badge>
-                </div>
                 <CardTitle className="text-2xl">
-                  Upload videos, rename them one by one, then export the batch.
+                  Select. Rename. Download.
                 </CardTitle>
-                <CardDescription className="max-w-xl text-base leading-7">
-                  This project keeps the original browser-only behavior: select
-                  multiple local video files, preview each one, enter a new
-                  filename, and download the renamed files directly from the
-                  browser.
-                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 {[
                   {
                     label: "1. Select files",
-                    detail: "Choose multiple video files from your device.",
                     active: stage === "upload",
                   },
                   {
                     label: "2. Rename in sequence",
-                    detail: "Preview each video and confirm a new filename.",
                     active: stage === "rename",
                   },
                   {
                     label: "3. Download renamed batch",
-                    detail: "Trigger browser downloads for all renamed files.",
                     active: stage === "review",
                   },
                 ].map((item) => (
@@ -268,9 +247,6 @@ export function VideoBatchRenamerWorkspace() {
                     )}
                   >
                     <p className="text-sm font-medium text-foreground">{item.label}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {item.detail}
-                    </p>
                   </div>
                 ))}
               </CardContent>
@@ -282,13 +258,7 @@ export function VideoBatchRenamerWorkspace() {
               <Card className="border-border/60 bg-card/90 shadow-[0_24px_90px_rgba(15,23,42,0.08)] backdrop-blur">
                 <CardHeader>
                   <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-2">
-                      <CardTitle className="text-2xl">Select video files</CardTitle>
-                      <CardDescription>
-                        Choose multiple files and start the rename pass. Only local
-                        browser APIs are used.
-                      </CardDescription>
-                    </div>
+                    <CardTitle className="text-2xl">Select video files</CardTitle>
                     <Button variant="outline" size="sm" onClick={resetWorkflow}>
                       <RefreshCcw className="size-4" />
                       Reset
@@ -297,16 +267,12 @@ export function VideoBatchRenamerWorkspace() {
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div className="rounded-3xl border border-dashed border-border/80 bg-background/75 p-6">
-                    <div className="flex flex-col items-start gap-4">
+                    <div className="flex min-h-60 flex-col items-center justify-center gap-4 text-center">
                       <div className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
                         <FolderUp className="size-5" />
                       </div>
                       <div className="space-y-2">
                         <p className="text-lg font-medium">Click to choose files</p>
-                        <p className="text-sm text-muted-foreground">
-                          Multiple selection is supported. The tool will keep the
-                          files in the order returned by your browser.
-                        </p>
                       </div>
                       <label
                         className={buttonVariants({ size: "lg" })}
@@ -329,35 +295,17 @@ export function VideoBatchRenamerWorkspace() {
                   <div className="rounded-2xl border border-border/70 bg-background/80 p-4 text-sm text-muted-foreground">
                     <div className="flex items-start gap-3">
                       <Info className="mt-0.5 size-4 shrink-0" />
-                      <p>
-                        If you want to preserve the original extension, you can
-                        type only the base filename. The current project will
-                        append the original extension automatically when needed.
-                      </p>
+                      <div className="space-y-1">
+                        <p>Pure frontend implementation.</p>
+                        <p>Extensions are preserved automatically.</p>
+                      </div>
                     </div>
                   </div>
 
                   <Separator />
 
                   <div className="space-y-3">
-                    <div className="space-y-1">
-                      <h3 className="text-lg font-medium">Batch summary</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {files.length === 0
-                          ? "No files selected yet."
-                          : `${files.length} video file${files.length > 1 ? "s" : ""} loaded.`}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      <Badge variant="outline">{files.length} files</Badge>
-                      <Badge variant="outline">
-                        {renamePlan.filter(Boolean).length} renamed
-                      </Badge>
-                      <Badge variant="outline">
-                        {Math.max(files.length - renamePlan.filter(Boolean).length, 0)} pending
-                      </Badge>
-                    </div>
+                    <h3 className="text-lg font-medium">Batch summary</h3>
 
                     <div className="rounded-2xl border border-border/70 bg-background/80">
                       {files.length === 0 ? (
@@ -419,10 +367,6 @@ export function VideoBatchRenamerWorkspace() {
                     <CardTitle className="text-2xl">
                       Preview and rename the current file
                     </CardTitle>
-                    <CardDescription>
-                      Press Enter or click confirm to store the new filename and
-                      advance to the next video.
-                    </CardDescription>
                   </div>
                 </CardHeader>
 
@@ -498,9 +442,6 @@ export function VideoBatchRenamerWorkspace() {
                   <CardTitle className="text-2xl">
                     Confirm the rename plan and export
                   </CardTitle>
-                  <CardDescription>
-                    Browsers may ask you to allow multiple downloads for this site.
-                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="rounded-2xl border border-border/70 bg-background/80">
