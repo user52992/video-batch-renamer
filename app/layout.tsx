@@ -1,37 +1,24 @@
 import type { Metadata } from "next";
 import "./globals.css";
-
-const siteName = "Video Batch Renamer";
-const siteDescription =
-  "Rename video files in batches with a fast frontend workflow for upload, review, and export.";
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+import { siteDescription, siteKeywords, siteName, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
+  metadataBase: new URL(siteUrl),
   title: {
     default: siteName,
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
   applicationName: siteName,
-  keywords: [
-    "video batch renamer",
-    "batch rename video files",
-    "rename videos",
-    "video filename tool",
-    "file renaming utility",
-    "frontend video renamer",
-  ],
+  keywords: siteKeywords,
   referrer: "origin-when-cross-origin",
   creator: siteName,
   publisher: siteName,
   category: "utilities",
   classification: "File management tool",
-  alternates: siteUrl
-    ? {
-        canonical: "/",
-      }
-    : undefined,
+  alternates: {
+    canonical: "/",
+  },
   robots: {
     index: true,
     follow: true,
@@ -46,12 +33,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
+    url: siteUrl,
     siteName,
     title: siteName,
     description: siteDescription,
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: siteName,
     description: siteDescription,
   },
