@@ -15,4 +15,4 @@ export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 export const siteRepositoryUrl =
-  "https://github.com/user52992/batch-rename-video-files";
+  "https://github.com/user52992/video-batch-renamer";
