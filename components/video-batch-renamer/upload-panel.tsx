@@ -87,7 +87,11 @@ export function UploadPanel({
         >
           <div className="flex items-start gap-3">
             <Info className="mt-0.5 size-4 shrink-0" />
-            <div className="space-y-1" role="note" aria-label="File naming notes">
+            <div
+              className="space-y-1"
+              role="note"
+              aria-label={text.upload.notesAriaLabel}
+            >
               <p>{text.upload.pureFrontend}</p>
               <p>{text.upload.preserveExtensions}</p>
             </div>

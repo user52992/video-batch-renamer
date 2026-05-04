@@ -21,6 +21,7 @@ export const en: Messages = {
     chooseButton: "Choose videos",
     pureFrontend: "Pure frontend implementation.",
     preserveExtensions: "Extensions are preserved automatically.",
+    notesAriaLabel: "File naming notes",
     summaryTitle: "Batch summary",
     emptySummary: "Select videos to initialize the queue.",
     noFilesSelected: "No files selected",
@@ -28,6 +29,7 @@ export const en: Messages = {
     filesReady: (count) => `${count} file${count > 1 ? "s" : ""} ready.`,
     summaryAria: (total, completed, pending) =>
       `Batch summary: ${total} files, ${completed} completed, ${pending} pending.`,
+    pendingName: (extension) => `Pending${extension ? ` (${extension})` : ""}`,
     stateReady: "Ready",
     statePending: "Pending",
     reset: "Reset",

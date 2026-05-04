@@ -21,12 +21,14 @@ export type Messages = {
     chooseButton: string;
     pureFrontend: string;
     preserveExtensions: string;
+    notesAriaLabel: string;
     summaryTitle: string;
     emptySummary: string;
     noFilesSelected: string;
     startRenaming: string;
     filesReady: (count: number) => string;
     summaryAria: (total: number, completed: number, pending: number) => string;
+    pendingName: (extension: string) => string;
     stateReady: string;
     statePending: string;
     reset: string;

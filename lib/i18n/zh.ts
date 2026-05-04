@@ -21,6 +21,7 @@ export const zh: Messages = {
     chooseButton: "选择视频",
     pureFrontend: "纯前端实现。",
     preserveExtensions: "会自动保留原始扩展名。",
+    notesAriaLabel: "文件命名说明",
     summaryTitle: "批次摘要",
     emptySummary: "选择视频后将在这里显示队列。",
     noFilesSelected: "尚未选择文件",
@@ -28,6 +29,7 @@ export const zh: Messages = {
     filesReady: (count) => `已准备 ${count} 个文件。`,
     summaryAria: (total, completed, pending) =>
       `批次摘要：共 ${total} 个文件，已完成 ${completed} 个，待处理 ${pending} 个。`,
+    pendingName: (extension) => `待处理${extension ? `（${extension}）` : ""}`,
     stateReady: "已完成",
     statePending: "待处理",
     reset: "重置",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { defaultLocale, messagesByLocale } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
@@ -15,23 +15,33 @@ import type { FileSummaryItem, WorkflowStage } from "@/components/video-batch-re
 
 const LOCALE_STORAGE_KEY = "video-batch-renamer-locale";
 
+function readStoredLocale() {
+  if (typeof window === "undefined") {
+    return defaultLocale;
+  }
+
+  try {
+    const storedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    return storedLocale === "en" || storedLocale === "zh"
+      ? storedLocale
+      : defaultLocale;
+  } catch {
+    return defaultLocale;
+  }
+}
+
 export function useVideoBatchRenamerWorkspace() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const renameHelpId = useId();
   const statusId = useId();
   const fullscreenTitleId = useId();
   const fullscreenDescriptionId = useId();
-
-  const [locale, setLocale] = useState<Locale>(() => {
-    if (typeof window === "undefined") {
-      return defaultLocale;
-    }
-
-    const storedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    return storedLocale === "en" || storedLocale === "zh"
-      ? storedLocale
-      : defaultLocale;
-  });
+  const [localeOverride, setLocaleOverride] = useState<Locale | null>(null);
+  const locale = useSyncExternalStore(
+    () => () => undefined,
+    () => localeOverride ?? readStoredLocale(),
+    () => defaultLocale,
+  );
   const [stage, setStage] = useState<WorkflowStage>("upload");
   const [files, setFiles] = useState<File[]>([]);
   const [renamePlan, setRenamePlan] = useState<string[]>([]);
@@ -73,11 +83,11 @@ export function useVideoBatchRenamerWorkspace() {
       return {
         id: `${file.name}-${index}`,
         originalName: file.name,
-        plannedName: plannedName || `Pending${extension ? ` (${extension})` : ""}`,
+        plannedName: plannedName || text.upload.pendingName(extension),
         isReady: Boolean(plannedName),
       };
     });
-  }, [files, renamePlan]);
+  }, [files, renamePlan, text.upload]);
 
   const summaryAriaLabel = text.upload.summaryAria(
     files.length,
@@ -96,7 +106,6 @@ export function useVideoBatchRenamerWorkspace() {
   }, [previewUrl]);
 
   useEffect(() => {
-    window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
   }, [locale]);
 
@@ -125,6 +134,7 @@ export function useVideoBatchRenamerWorkspace() {
     setDraftName("");
     setDidDownload(false);
     setIsRenameFullscreen(false);
+    setIsDownloading(false);
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -153,6 +163,8 @@ export function useVideoBatchRenamerWorkspace() {
     setDraftName("");
     setStage("upload");
     setDidDownload(false);
+    setIsRenameFullscreen(false);
+    event.target.value = "";
   };
 
   const saveRenameAtIndex = (index: number, name: string) => {
@@ -218,7 +230,15 @@ export function useVideoBatchRenamerWorkspace() {
   };
 
   const toggleLocale = () => {
-    setLocale((currentLocale) => (currentLocale === "en" ? "zh" : "en"));
+    const nextLocale = locale === "en" ? "zh" : "en";
+
+    setLocaleOverride(nextLocale);
+
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+    } catch {
+      // Ignore storage access failures and keep the in-memory locale.
+    }
   };
 
   const openRenameFullscreen = () => {
@@ -230,7 +250,12 @@ export function useVideoBatchRenamerWorkspace() {
   };
 
   const handleDownloadAll = async () => {
-    if (renamePlan.length !== files.length || renamePlan.some((name) => !name)) {
+    if (
+      isDownloading ||
+      files.length === 0 ||
+      renamePlan.length !== files.length ||
+      renamePlan.some((name) => !name)
+    ) {
       return;
     }
 
